@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Papelaria - Produtos</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+:root{
+    --bg:#f3f0ea;
+    --sidebar:#171311;
+    --primary:#29459a;
+    --white:#ffffff;
+    --border:#e6e6e6;
+    --text:#1f1f1f;
+    --muted:#777;
+}
+
+body{
+    background:var(--bg);
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:260px;
+    background:var(--sidebar);
+    color:white;
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+    padding:30px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.logo h1{
+    font-size:34px;
+    font-weight:700;
+}
+
+.logo p{
+    color:#a5a5a5;
+    letter-spacing:2px;
+    font-size:12px;
+}
+
+.menu{
+    padding:20px 10px;
+}
+
+.menu a{
+    display:block;
+    color:#d7d7d7;
+    text-decoration:none;
+    padding:14px 18px;
+    border-radius:12px;
+    margin-bottom:8px;
+    transition:.2s;
+}
+
+.menu a:hover,
+.menu a.active{
+    background:var(--primary);
+    color:white;
+}
+
+/* CONTEÚDO */
+
+.content{
+    flex:1;
+}
+
+.topbar{
+    background:white;
+    border-bottom:1px solid var(--border);
+    padding:30px 40px;
+}
+
+.topbar h2{
+    font-size:38px;
+    color:var(--text);
+}
+
+.topbar p{
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.container{
+    padding:40px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 2px 8 rgba(0,0,0,.05);
+}
+
+.card-header{
+    padding:25px 30px;
+    border-bottom:1px solid var(--border);
+}
+
+.card-header h3{
+    font-size:28px;
+    color:var(--text);
+}
+
+.card-body{
+    padding:30px;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    margin-bottom:8px;
+    font-weight:600;
+    color:#444;
+}
+
+.form-group input,
+.form-group select{
+    padding:14px;
+    border:1px solid #d5d5d5;
+    border-radius:10px;
+    font-size:15px;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    outline:none;
+    border-color:var(--primary);
+}
+
+.btn-area{
+    margin-top:25px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+
+.btn{
+    border:none;
+    cursor:pointer;
+    padding:14px 25px;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:600;
+}
+
+.btn-primary{
+    background:var(--primary);
+    color:white;
+}
+
+.btn-secondary {
+    background: #e0e0e0;
+    color: #444;
+}
+
+.btn-primary:hover{
+    opacity:.95;
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        display:none;
+    }
+
+    .container{
+        padding:20px;
+    }
+
+    .row{
+        grid-template-columns:1fr;
+    }
+
+}
+
+.table-card{
+    margin-top:30px;
+}
+
+.table-responsive{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#f8f8f8;
+}
+
+th{
+    padding:16px;
+    text-align:left;
+    font-size:13px;
+    color:#666;
+    text-transform:uppercase;
+    border-bottom:1px solid var(--border);
+}
+
+td{
+    padding:16px;
+    border-bottom:1px solid var(--border);
+}
+
+tbody tr:hover{
+    background:#fafafa;
+}
+
+.badge{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+    display:inline-block;
+}
+
+.badge-success{
+    background:#e8f7ec;
+    color:#198754;
+}
+
+.badge-warning{
+    background:#fff3cd;
+    color:#856404;
+}
+
+.badge-danger{
+    background:#f8d7da;
+    color:#842029;
+}
+
+.actions-cell {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit {
+    border: none;
+    background: #e8eefc;
+    color: var(--primary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-delete{
+    border:none;
+    background:#dc3545;
+    color:white;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.btn-delete:hover{
+    background:#bb2d3b;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+        <h1>∞ Infinite</h1>
+        <p>PAPELARIA</p>
+    </div>
+
+     <div class="menu">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('listar_produtos') }}" class="active">Produtos</a>
+            <a href="{{ url_for('listar_clientes') }}">Clientes</a>
+            <a href="/vendas">Vendas</a>
+        </div>
+
+</div>
+
+<div class="content">
+
+    <div class="topbar">
+        <h2>Produtos</h2>
+        <p>Gerencie o catálogo de produtos</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card" id="blocoFormulario">
+
+            <div class="card-header">
+                <h3 id="tituloFormulario">Cadastrar Produto</h3>
+            </div>
+
+            <div class="card-body">
+
+                <form id="formProduto" action="/cadastrar-produto" method="POST">
+
+                    <div class="form-group">
+                        <label>Nome do Produto *</label>
+                        <input
+                            type="text"
+                            name="nome"
+                            id="inputNome"
+                            placeholder="Ex: Caderno Universitário 200fls"
+                            required>
+                    </div>
+
+                    <br>
+
+                    <div class="row">
+
+                        <div class="form-group">
+                            <label>Preço (R$) *</label>
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                name="preco"
+                                id="inputPreco"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantidade *</label>
+                            <input
+                                type="number"
+                                min="0"
+                                name="quantidade_estoque"
+                                id="inputQtd"
+                                required>
+                        </div>
+
+                    </div>
+
+                   
+                    <div class="btn-area">
+                        <button type="button" class="btn btn-secondary" id="btnCancelar" style="display: none;" onclick="resetarFormulario()">
+                            Cancelar
+                        </button>
+                        <button class="btn btn-primary" type="submit" id="btnSalvar">
+                            Salvar Produto
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <div class="card table-card">
+
+            <div class="card-header">
+                <h3>Produtos Cadastrados</h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Produto</th>
+                               
+                                <th>Preço</th>
+                                <th>quantidades estoque </th>
+                            
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for produto in produtos %}
+
+                            <tr>
+
+                                <td>{{ produto.id }}</td>
+
+                                <td>
+                                    <strong>{{ produto.nome }}</strong>
+                                </td>
+
+                             
+
+                                <td>
+                                    R$ {{ "%.2f"|format(produto.preco or 0.0) }}
+                                </td>
+
+                                <td>{{ produto.quantidade_estoque }}</td>
+
+                               
+                                <td>
+                                    <div class="actions-cell">
+                                        <button type="button" 
+                                                class="btn-edit"
+                                                onclick="prepararEdicao('{{ produto.id }}', '{{ produto.nome }}', '{{ produto.preco }}', '{{ produto.quantidade_estoque}}'  )">
+                                            Editar
+                                        </button>
+
+                                        <form
+                                            action="/excluir-produto/{{ produto.id }}"
+                                            method="POST"
+                                            style="display:inline"
+                                            onsubmit="return confirmarExclusao('{{ produto.nome }}')">
+
+                                            <button
+                                                type="submit"
+                                                class="btn-delete">
+                                                Excluir
+                                            </button>
+
+                                        </form>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                            {% if not produtos %}
+                            <tr>
+                                <td colspan="7" style="text-align:center;padding:30px;color:#777;">
+                                    Nenhum produto cadastrado.
+                                </td>
+                            </tr>
+                            {% endif %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const formProduto = document.getElementById('formProduto');
+const tituloFormulario = document.getElementById('tituloFormulario');
+const btnSalvar = document.getElementById('btnSalvar');
+const btnCancelar = document.getElementById('btnCancelar');
+
+const inputNome = document.getElementById('inputNome');
+const inputPreco = document.getElementById('inputPreco');
+const inputQtd = document.getElementById('inputQtd');
+const selectCategoria = document.getElementById('selectCategoria');
+const inputEstoqueMin = document.getElementById('inputEstoqueMin');
+
+// Validação no Envio
+formProduto.addEventListener("submit", function(e){
+    const nome = inputNome.value.trim();
+    if(nome.length < 3){
+        e.preventDefault();
+        alert("Informe um nome de produto válido (mínimo 3 caracteres).");
+    }
+});
+
+// Confirmação de exclusão
+function confirmarExclusao(nomeProduto) {
+    return confirm("Deseja realmente excluir o produto '" + nomeProduto + "'?");
+}
+
+// Prepara o formulário para Modo Edição
+function prepararEdicao(id, nome, preco, qtd, categoria, estoqueMin) {
+    tituloFormulario.innerText = "Editar Produto: " + nome;
+    btnSalvar.innerText = "Atualizar Produto";
+    btnCancelar.style.display = "inline-block";
+
+    formProduto.action = "/editar-produto/" + id;
+
+    inputNome.value = nome;
+    inputPreco.value = preco;
+    inputQtd.value = qtd;
+    selectCategoria.value = categoria;
+    inputEstoqueMin.value = estoqueMin;
+
+    document.getElementById('blocoFormulario').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Retorna o formulário para o modo Cadastro
+function resetarFormulario() {
+    tituloFormulario.innerText = "Cadastrar Produto";
+    btnSalvar.innerText = "Salvar Produto";
+    btnCancelar.style.display = "none";
+    formProduto.action = "/cadastrar-produto";
+
+    formProduto.reset();
+    inputEstoqueMin.value = "5";
+}
+</script>
+
+</body>
+</html>

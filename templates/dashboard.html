@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinite Papelaria - Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* --- ESTILOS GERAIS E LAYOUT --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      background-color: #f4f1ea;
+      /* Fundo bege claro padrão */
+      min-height: 100vh;
+    }
+
+    /* --- BARRA LATERAL (SIDEBAR) --- */
+    .sidebar {
+      width: 260px;
+      background-color: #121212;
+      color: #ffffff;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      position: fixed;
+      height: 100vh;
+      z-index: 10;
+    }
+
+    .logo-container {
+      margin-bottom: 20px;
+    }
+
+    .logo-main {
+      font-size: 28px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-main::before {
+      content: "∞";
+      font-size: 32px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #888;
+      text-transform: uppercase;
+      margin-top: -5px;
+      padding-left: 5px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item a {
+      color: #b3b3b3;
+      text-decoration: none;
+      padding: 14px 18px;
+      display: block;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    .nav-item a:hover {
+      color: #ffffff;
+      background-color: #1a1a1a;
+    }
+
+    .nav-item.active a {
+      background-color: #2b459a;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* --- CONTEÚDO PRINCIPAL --- */
+    .main-content {
+      margin-left: 260px;
+      flex-grow: 1;
+      padding: 40px 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .header-container {
+      margin-bottom: 10px;
+    }
+
+    .header-title {
+      font-size: 32px;
+      color: #111111;
+      margin-bottom: 5px;
+    }
+
+    .header-subtitle {
+      font-size: 14px;
+      color: #666666;
+    }
+
+    /* --- CARDS DE MÉTRICAS (KPIs) --- */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .metric-card {
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.01);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #777777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    /* Destaque para avisos importantes como estoque crítico */
+    .metric-card.alert .metric-value {
+      color: #cc0000;
+    }
+
+    /* --- SEÇÃO DE GRÁFICOS E TABELAS RECENTES --- */
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 25px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .card-title {
+      font-size: 18px;
+      color: #111111;
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+
+    /* --- LISTA DE PRODUTOS MAIS VENDIDOS --- */
+    .top-products-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .product-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #222222;
+    }
+
+    .product-brand {
+      font-size: 12px;
+      color: #888888;
+    }
+
+    .product-sales {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2b459a;
+      background-color: #f0f3ff;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <div class="logo-container">
+      <div class="logo-main">Infinite</div>
+      <div class="logo-sub">Papelaria</div>
+    </div>
+    <ul class="nav-menu">
+      <ul class="nav-menu">
+        <li class="nav-item active">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('listar_produtos') }}">Produtos</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('listar_clientes') }}">Clientes</a>
+        </li>
+        <li class="nav-item">
+          <a href="/vendas">Vendas</a>
+        </li>
+      </ul>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="header-container">
+      <h1 class="header-title">Dashboard</h1>
+      <p class="header-subtitle">Visão geral sobre o desempenho da Infinite Papelaria</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-title">Faturamento Total</span>
+        <span class="metric-value" id="faturamentoTotal">R$ 0,00</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-title">Clientes Cadastrados</span>
+        <span class="metric-value" id="totalClientes">0</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-title">Itens em Estoque</span>
+        <span class="metric-value" id="totalEstoque">0</span>
+      </div>
+      <div class="metric-card alert">
+        <span class="metric-title">Alertas de Reposição</span>
+        <span class="metric-value" id="alertasEstoque">0</span>
+      </div>
+    </div>
+
+    <div class="dashboard-row">
+
+      <div class="card">
+        <div class="card-title">Desempenho de Vendas Semanais</div>
+        <div style="position: relative; height:300px; width:100%">
+          <canvas id="graficoVendas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Produtos Mais Vendidos</div>
+        <div class="top-products-list" id="listaMaisVendidos">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Simulação de registros das suas tabelas de banco de dados (SQLite/Campos do print)
+    const db_clientes = [
+      { id: 1, nome: "João Silva", total_compras: 450.50 },
+      { id: 2, nome: "Maria Oliveira", total_compras: 820.00 },
+      { id: 3, nome: "Pedro Santos", total_compras: 150.00 }
+    ];
+
+    const db_produtos = [
+      { id: 101, nome: "Caderno Universitário 200fls", marca: "Tilibra", preco: 15.50, quantidade_estoque: 12 },
+      { id: 102, nome: "Caneta Gel Esferográfica", marca: "Pentel", preco: 4.20, quantidade_estoque: 3 }, // Alerta (Estoque Baixo)
+      { id: 103, nome: "Lapiseira Técnico 0.7mm", marca: "Pentel", preco: 22.90, quantidade_estoque: 25 },
+      { id: 104, nome: "Borracha Dust Free", marca: "Faber-Castell", preco: 3.50, quantidade_estoque: 4 }  // Alerta (Estoque Baixo)
+    ];
+
+    const db_vendas = [
+      { id: 1, total: 29.00, data: "2026-05-28" },
+      { id: 2, total: 21.00, data: "2026-05-29" },
+      { id: 3, total: 115.30, data: "2026-05-30" },
+      { id: 4, total: 84.00, data: "2026-05-31" },
+      { id: 5, total: 210.50, data: "2026-06-01" },
+      { id: 6, total: 145.00, data: "2026-06-02" },
+      { id: 7, total: 320.00, data: "2026-06-03" } // Hoje
+    ];
+
+    // 1. PROCESSAMENTO DOS DADOS PARA OS CARDS (KPIs)
+    function carregarIndicadores() {
+      // Calcular Faturamento Total acumulado na tabela Vendas
+      const faturamento = db_vendas.reduce((acc, venda) => acc + venda.total, 0);
+      document.getElementById('faturamentoTotal').innerText = `R$ ${faturamento.toFixed(2).replace('.', ',')}`;
+
+      // Total de clientes na tabela Cliente
+      document.getElementById('totalClientes').innerText = db_clientes.length;
+
+      // Total acumulado em peças no estoque da tabela Produtos
+      const totalPecas = db_produtos.reduce((acc, prod) => acc + prod.quantidade_estoque, 0);
+      document.getElementById('totalEstoque').innerText = totalPecas;
+
+      // Alerta se o estoque do produto for menor que 5 unidades (Regra de negócio customizada)
+      const estoqueCritico = db_produtos.filter(prod => prod.quantidade_estoque < 5).length;
+      document.getElementById('alertasEstoque').innerText = estoqueCritico;
+    }
+
+    // 2. RENDERIZAÇÃO DA LISTA DE PRODUTOS MAIS VENDIDOS
+    function carregarMaisVendidos() {
+      // Mock de agregação de vendas por volume
+      const rankings = [
+        { nome: "Caderno Universitário 200fls", marca: "Tilibra", vendas: "42 saídas" },
+        { nome: "Caneta Gel Esferográfica", marca: "Pentel", vendas: "38 saídas" },
+        { nome: "Lapiseira Técnico 0.7mm", marca: "Pentel", vendas: "19 saídas" },
+        { nome: "Borracha Dust Free", marca: "Faber-Castell", vendas: "12 saídas" }
+      ];
+
+      const container = document.getElementById('listaMaisVendidos');
+      container.innerHTML = rankings.map(prod => `
+                <div class="product-item">
+                    <div class="product-info">
+                        <span class="product-name">${prod.nome}</span>
+                        <span class="product-brand">${prod.marca}</span>
+                    </div>
+                    <span class="product-sales">${prod.vendas}</span>
+                </div>
+            `).join('');
+    }
+
+    // 3. CONFIGURAÇÃO E CRIAÇÃO DO GRÁFICO (Chart.js)
+    function renderizarGrafico() {
+      const ctx = document.getElementById('graficoVendas').getContext('2d');
+
+      // Mapeando dados das últimas 7 datas da tabela de vendas
+      const labelsDias = ['Qui', 'Sex', 'Sáb', 'Dom', 'Seg', 'Ter', 'Qua'];
+      const valoresVendas = db_vendas.map(v => v.total);
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labelsDias,
+          datasets: [{
+            label: 'Faturamento Diário (R$)',
+            data: valoresVendas,
+            borderColor: '#2b459a', // Cor azul do seu layout original
+            backgroundColor: 'rgba(43, 69, 154, 0.06)',
+            borderWidth: 3,
+            tension: 0.3, // Curvatura suave nas linhas
+            fill: true,
+            pointBackgroundColor: '#2b459a',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false // Oculta legenda para manter design minimalista
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: '#e5e5e5'
+              },
+              ticks: {
+                color: '#777777'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                color: '#777777'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Executa todas as funções ao iniciar a página
+    window.onload = function () {
+      carregarIndicadores();
+      carregarMaisVendidos();
+      renderizarGrafico();
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Papelaria — Login</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body {
+    display:flex; align-items:stretch; min-height:100vh;
+    background:var(--bg);
+  }
+ 
+  /* ─── PAINEL ESQUERDO ─── */
+  .login-left {
+    width:52%; background:var(--text); display:flex; flex-direction:column;
+    justify-content:center; align-items:center; padding:60px 80px;
+    position:relative; overflow:hidden;
+  }
+  .login-left::before {
+    content:''; position:absolute; bottom:-80px; right:-60px;
+    width:280px; height:280px; background:var(--accent); opacity:.12;
+    border-radius:50%;
+  }
+  .login-left::after {
+    content:''; position:absolute; top:-50px; left:-40px;
+    width:160px; height:160px; border:2px solid rgba(255,255,255,.06);
+    border-radius:50%;
+  }
+  .left-content { position:relative; z-index:1; text-align:center; }
+  .brand-big .logo-mark-big {
+    width:72px; height:72px; background:var(--accent); border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-weight:900; font-size:28px; color:#fff;
+    margin:0 auto 24px; letter-spacing:-2px;
+  }
+  .brand-big h1 { font-family:'Playfair Display',serif; font-size:42px; font-weight:900; color:#fff; line-height:1; }
+  .brand-big p  { font-size:13px; color:rgba(255,255,255,.4); letter-spacing:2.5px; text-transform:uppercase; margin-top:10px; }
+  .left-tagline { margin-top:48px; }
+  .left-tagline h2 { font-family:'Playfair Display',serif; font-size:26px; color:#fff; font-weight:600; line-height:1.3; }
+  .left-tagline p  { font-size:14px; color:rgba(255,255,255,.45); margin-top:12px; line-height:1.7; max-width:320px; }
+  .dots { display:flex; gap:6px; margin-top:40px; justify-content:center; }
+  .dots span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.2); }
+  .dots span:first-child { background:var(--accent); width:24px; border-radius:4px; }
+ 
+  /* ─── PAINEL DIREITO ─── */
+  .login-right {
+    flex:1; display:flex; align-items:center; justify-content:center;
+    padding:60px 80px;
+  }
+  .login-box { width:100%; max-width:380px; animation:fadeUp .5s ease; }
+  @keyframes fadeUp { from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+  .login-box h2 { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; margin-bottom:6px; }
+  .login-box .welcome-sub { font-size:14px; color:var(--muted); margin-bottom:36px; }
+  .login-btn {
+    width:100%; padding:13px; background:var(--accent); color:#fff;
+    border:none; border-radius:var(--radius); font-family:'Outfit',sans-serif;
+    font-size:15px; font-weight:600; cursor:pointer; transition:.2s;
+    display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px;
+  }
+  .login-btn:hover { background:var(--accent-hover); transform:translateY(-1px); box-shadow:0 6px 20px rgba(30,58,138,.3); }
+  .demo-hint { margin-top:28px; padding:14px 16px; background:var(--surface2); border-radius:var(--radius); border:1px solid var(--border); font-size:12.5px; color:var(--muted); line-height:1.7; }
+  .demo-hint strong { color:var(--text); }
+  .error-msg { background:rgba(220,38,38,.07); border:1px solid rgba(220,38,38,.2); color:#991b1b; padding:11px 14px; border-radius:var(--radius); font-size:13px; margin-bottom:16px; display:none; }
+  .pw-wrap { position:relative; }
+  .pw-toggle { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--muted); padding:4px; }
+  .pw-toggle:hover { color:var(--text); }
+ 
+  @media(max-width:768px){
+    body { flex-direction:column; }
+    .login-left { width:100%; padding:40px 32px; min-height:220px; }
+    .left-tagline, .dots { display:none; }
+    .login-right { padding:40px 32px; }
+  }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+ 
+<div class="login-left">
+  <div class="left-content">
+    <div class="brand-big">
+      <div class="logo-mark-big">∞</div>
+      <h1>Infinite</h1>
+      <p>Papelaria</p>
+    </div>
+    <div class="left-tagline">
+      <h2>Gestão simples,<br>resultados infinitos.</h2>
+      <p>Controle total de produtos, clientes, vendas e estoque em um único lugar.</p>
+    </div>
+    <div class="dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+ 
+<div class="login-right">
+  <div class="login-box">
+    <h2>Bem-vindo de volta</h2>
+    <p class="welcome-sub">Entre com suas credenciais para continuar</p>
+ 
+    <div class="error-msg" id="error-msg">E-mail ou senha incorretos. Tente novamente.</div>
+ 
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')fazerLogin()">
+        <button class="pw-toggle" onclick="toggleSenha()" title="Mostrar/ocultar senha">
+          <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+ 
+    <button class="login-btn" onclick="fazerLogin()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+      Entrar
+    </button>
+ 
+    <div class="demo-hint">
+      <strong>Acesso demonstração:</strong><br>
+      📧 admin@infinite.com<br>
+      🔑 admin123
+    </div>
+  </div>
+</div>
+ 
+<script src="shared.js"></script>
+<script>
+  if (getSessao()) window.location.href = 'dashboard.html';
+ 
+  function toggleSenha() {
+    const inp = document.getElementById('login-senha');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+ 
+  function fazerLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const senha = document.getElementById('login-senha').value;
+    const errEl = document.getElementById('error-msg');
+    errEl.style.display = 'none';
+ 
+    if (!email || !senha) { errEl.textContent='Preencha e-mail e senha.'; errEl.style.display='block'; return; }
+ 
+    const db = getDB();
+    const user = db.usuarios.find(u => u.email === email && u.senha === senha);
+    if (!user) { errEl.style.display='block'; return; }
+ 
+    setSessao(user);
+    toast('Bem-vindo, ' + user.nome + '!', 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 700);
+  }
+</script>
+</body>
+</html>

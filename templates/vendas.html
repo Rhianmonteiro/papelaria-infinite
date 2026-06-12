@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Papelaria - Vendas</title>
+    <style>
+        /* --- ESTILOS GERAIS E LAYOUT --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: #f4f1ea; /* Fundo bege claro */
+            min-height: 100vh;
+        }
+
+        /* --- BARRA LATERAL (SIDEBAR) --- */
+        .sidebar {
+            width: 260px;
+            background-color: #121212;
+            color: #ffffff;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-main {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-main::before {
+            content: "∞";
+            font-size: 32px;
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #888;
+            text-transform: uppercase;
+            margin-top: -5px;
+            padding-left: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item a {
+            color: #b3b3b3;
+            text-decoration: none;
+            padding: 14px 18px;
+            display: block;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .nav-item a:hover {
+            color: #ffffff;
+            background-color: #1a1a1a;
+        }
+
+        .nav-item.active a {
+            background-color: #2b459a;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main-content {
+            margin-left: 260px;
+            flex-grow: 1;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px; /* Espaçamento entre os blocos/cards */
+        }
+
+        .header-container {
+            margin-bottom: 10px;
+        }
+
+        .header-title {
+            font-size: 32px;
+            color: #111111;
+            margin-bottom: 5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #666666;
+        }
+
+        /* --- CARDS DE CONTEÚDO --- */
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            max-width: 1200px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            color: #111111;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        /* --- FORMULÁRIO GRIDS --- */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .col-3 { grid-column: span 3; }
+        .col-6 { grid-column: span 6; }
+        .col-12 { grid-column: span 12; }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #2b459a;
+        }
+
+        input[readonly] {
+            background-color: #f9f9f9;
+            color: #555555;
+            font-weight: 600;
+            border-style: dashed;
+        }
+
+        .required {
+            color: #cc0000;
+            margin-left: 3px;
+        }
+
+        .actions-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            background-color: #2b459a;
+            color: #ffffff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #1e3272;
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #444;
+            border: none;
+            padding: 14px 25px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* --- TABELA DE VENDAS --- */
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* Garante rolagem se a tela for pequena */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f9f9f9;
+            color: #333333;
+            font-weight: 600;
+            padding: 16px;
+            border-bottom: 2px solid #eeeeee;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #eeeeee;
+            color: #555555;
+        }
+
+        tr:hover td {
+            background-color: #fafafa; /* Destaque suave na linha ao passar o mouse */
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            border: none;
+            background: #e8eefc;
+            color: #2b459a;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            border: none;
+            background: #dc3545;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-delete:hover {
+            background: #bb2d3b;
+        }
+
+        /* Classes de alinhamento para dados financeiros/numéricos */
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+
+        /* Estilo para quando a tabela estiver vazia */
+        .empty-row {
+            text-align: center;
+            color: #999999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo-main">Infinite</div>
+            <div class="logo-sub">Papelaria</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li class="nav-item"><a href="{{ url_for('listar_produtos') }}">Produtos</a></li>
+            <li class="nav-item"><a href="{{ url_for('listar_clientes') }}">Clientes</a></li>
+            <li class="nav-item active"><a href="{{ url_for('listar_vendas') }}">Vendas</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header-container">
+            <h1 class="header-title">Vendas</h1>
+            <p class="header-subtitle">Gerencie o fluxo de saídas e vendas</p>
+        </div>
+
+        <div class="card" id="blocoFormulario">
+            <div class="card-title" id="tituloFormulario">Lançar Nova Venda</div>
+            
+            <form id="formVenda" action="/cadastrar-venda" method="POST">
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="id_cliente">Cliente<span class="required">*</span></label>
+                        <select id="id_cliente" name="cliente_id" required>
+                            <option value="" disabled selected>Selecionar Cliente...</option>
+                            {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}">{{ cliente.nome }} (ID: {{ cliente.id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group col-6">
+                        <label for="id_produto">Produto<span class="required">*</span></label>
+                        <select id="id_produto" name="produto_id" required>
+                            <option value="" disabled selected>Selecionar Produto...</option>
+                            {% for produto in produtos %}
+                                <option value="{{ produto.id }}" data-preco="{{ produto.preco }}" data-nome="{{ produto.nome }}">
+                                    {{ produto.nome }} (ID: {{ produto.id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-12">
+                        <label for="produto_nome">Nome do Produto Confirmado</label>
+                        <input type="text" id="produto_nome" name="produto_nome" readonly placeholder="Selecione um produto acima...">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-3">
+                        <label for="quantidade">Quantidade<span class="required">*</span></label>
+                        <input type="number" id="quantidade" name="quantidade" min="1" value="1" required>
+                    </div>
+
+                    <div class="form-group col-3">
+                        <label for="preco_unitario">Preço Unitário (R$)<span class="required">*</span></label>
+                        <input type="number" id="preco_unitario" name="preco_unitario" step="0.01" min="0" required readonly>
+                    </div>
+
+                    <div class="form-group col-3">
+                        <label for="desconto">Desconto (R$)</label>
+                        <input type="number" id="desconto" name="desconto" step="0.01" min="0" value="0.00">
+                    </div>
+
+                    <div class="form-group col-3">
+                        <label for="data">Data da Venda<span class="required">*</span></label>
+                        <input type="date" id="data" name="data_venda" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-12">
+                        <label for="total">Total Geral (R$)</label>
+                        <input type="number" id="total" name="valor_total" step="0.01" readonly value="0.00">
+                    </div>
+                </div>
+
+                <div class="actions-container">
+                    <button type="button" class="btn-secondary" id="btnCancelar" style="display: none;" onclick="resetarFormulario()">Cancelar</button>
+                    <button type="submit" class="btn-submit" id="btnSalvar">Salvar Venda</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Consultar Vendas Realizadas</div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th style="width: 110px;" class="text-center">Cliente</th>
+                            <th>Nome do Produto</th>
+                            <th style="width: 80px;" class="text-center">quantidade.</th>
+                            <th style="width: 120px;" class="text-right">Total</th>
+                            <th style="width: 120px;" class="text-center">Data</th>
+                            <th style="width: 160px;" class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabelaVendas">
+                        {% for venda in vendas %}
+                        <tr>
+                            <td>{{ venda.id }}</td>
+                            <td class="text-center">{{ venda.cliente_nome }}</td>
+                            <td>{{ venda.produto_nome }}</td>
+                            <td class="text-center">{{ venda.quantidade }}</td>
+                            <td class="text-right" style="font-weight: 600; color: #111;">
+                                R$ {{ "%.2f"|format(venda.valor_total or 0.0) }}
+                            </td>
+                            <td class="text-center">{{ venda.data_venda }}</td>
+                            <td class="text-center">
+                                <div class="actions-cell">
+                                    <button type="button" class="btn-edit" 
+                                            onclick="prepararEdicao('{{ venda.id }}', '{{ venda.cliente_id }}', '{{ venda.produto_id }}', '{{ venda.produto_nome }}', '{{ venda.quantidade }}', '{{ venda.data_venda }}', '{{ venda.valor_total }}')">
+                                        Editar
+                                    </button>
+                                    
+                                    <form action="/excluir-venda/{{ venda.id }}" method="POST" style="display:inline;" onsubmit="return confirmarExclusao('{{ venda.id }}')">
+                                        <button type="submit" class="btn-delete">Excluir</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not vendas %}
+                        <tr>
+                            <td colspan="7" class="empty-row" style="padding: 30px;">Nenhuma venda realizada.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formVenda = document.getElementById('formVenda');
+        const tituloFormulario = document.getElementById('tituloFormulario');
+        const btnSalvar = document.getElementById('btnSalvar');
+        const btnCancelar = document.getElementById('btnCancelar');
+
+        const selectCliente = document.getElementById('id_cliente');
+        const selectProduto = document.getElementById('id_produto');
+        const inputProdutoNome = document.getElementById('produto_nome');
+        const inputPrecoUnitario = document.getElementById('preco_unitario');
+        const inputQuantidade = document.getElementById('quantidade');
+        const inputDesconto = document.getElementById('desconto');
+        const inputTotal = document.getElementById('total');
+        const inputData = document.getElementById('data');
+
+        // 1. Define a data de hoje automaticamente no formulário padrão
+        const hoje = new Date().toISOString().split('T')[0];
+        inputData.value = hoje;
+
+        // 2. Evento ao selecionar um produto (Puxa os metadados data- dos selects)
+        selectProduto.addEventListener('change', function() {
+            const opcaoSelecionada = this.options[this.selectedIndex];
+            
+            if(opcaoSelecionada.value !== "") {
+                const nomeProd = opcaoSelecionada.getAttribute('data-nome');
+                const precoProd = opcaoSelecionada.getAttribute('data-preco');
+                
+                inputProdutoNome.value = nomeProd;
+                inputPrecoUnitario.value = precoProd;
+                
+                calcularTotal();
+            }
+        });
+
+        // 3. Função para calcular o campo 'total' em tempo real
+        function calcularTotal() {
+            const quantidade = parseInt(inputQuantidade.value) || 0;
+            const preco = parseFloat(inputPrecoUnitario.value) || 0;
+            const desc = parseFloat(inputDesconto.value) || 0;
+
+            let resultado = (quantidade * preco) - desc;
+            if (resultado < 0) resultado = 0; 
+
+            inputTotal.value = resultado.toFixed(2);
+        }
+
+        inputQuantidade.addEventListener('input', calcularTotal);
+        inputDesconto.addEventListener('input', calcularTotal);
+
+        // 4. Confirmação de exclusão
+        function confirmarExclusao(idVenda) {
+            return confirm("Deseja realmente estornar e excluir a venda número #" + idVenda + "? O estoque e o saldo do cliente serão atualizados automaticamente.");
+        }
+
+        // 5. Prepara o formulário para Modo de Edição
+        function prepararEdicao(id, clienteId, produtoId, produtoNome, quantidade, dataVenda, ) {
+            tituloFormulario.innerText = "Editar Venda #" + id;
+            btnSalvar.innerText = "Atualizar Venda";
+            btnCancelar.style.display = "inline-block";
+
+            formVenda.action = "/editar-venda/" + id;
+
+            selectCliente.value = clienteId;
+            selectProduto.value = produtoId;
+            inputProdutoNome.value = produtoNome;
+            inputQuantidade.value = quantidade;
+            inputData.value = dataVenda;
+            inputDesconto.value = "0.00"; // Zerado na alteração para recalcular o valor novo cheio
+
+            // Recupera e injeta o preço unitário com base no produto selecionado para manter consistência
+            const opcao = selectProduto.options[selectProduto.selectedIndex];
+            if(opcao) {
+                inputPrecoUnitario.value = opcao.getAttribute('data-preco');
+            }
+            
+            inputTotal.value = parseFloat(valorTotal).toFixed(2);
+
+            document.getElementById('blocoFormulario').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 6. Retorna o formulário para o modo Cadastro Original
+        function resetarFormulario() {
+            tituloFormulario.innerText = "Lançar Nova Venda";
+            btnSalvar.innerText = "Salvar Venda";
+            btnCancelar.style.display = "none";
+            formVenda.action = "/cadastrar-venda";
+
+            formVenda.reset();
+            inputData.value = hoje;
+            inputTotal.value = "0.00";
+        }
+    </script>
+</body>
+</html>
